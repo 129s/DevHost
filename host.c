@@ -1,5 +1,3 @@
-#include <SDL3/SDL_filesystem.h>
-#include <SDL3/SDL_log.h>
 #include <errno.h>
 #include <stdio.h>
 #include <sys/inotify.h>
@@ -59,7 +57,7 @@ static TCC_RebuildResult tcc_rebuild_src(Host_State *s) {
   if (!SDL_EnumerateDirectory(SRC_DIR, feed_src_to_tcc_cb, tcc)) {
     const char *et = SDL_GetError();
     SDL_LogError(SDL_LOG_CATEGORY_ERROR, et);
-    tcc_delete(s->tcc);
+    tcc_delete(tcc);
     return TCC_FAILURE;
   }
   if (tcc_relocate(tcc) < 0) {

@@ -1,2 +1,2 @@
 #include <stdio.h>
-void on_rebuild(void) { printf("3\n"); }
+void on_rebuild(void) { printf("odjq\n"); }
