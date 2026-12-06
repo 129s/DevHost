@@ -1,3 +1,5 @@
+#include <SDL3/SDL_filesystem.h>
+#include <SDL3/SDL_log.h>
 #include <errno.h>
 #include <stdio.h>
 #include <sys/inotify.h>
@@ -35,36 +37,44 @@ static SDL_EnumerationResult feed_src_to_tcc_cb(void *p, const char *dir,
     return SDL_ENUM_CONTINUE;
   }
   size_t l = SDL_strlen(file);
-  if (l < 2 || SDL_strcmp(file + l - 2, ".c") != 0) {
+  if (l < 3 || SDL_strcmp(file + l - 2, ".c") != 0) {
     return SDL_ENUM_CONTINUE;
   }
   SDL_snprintf(dbg_buf, DBG_BUF_L, "%s%s", SRC_DIR, file);
   // SDL_LogError(SDL_LOG_CATEGORY_ERROR, dbg_buf);
   TCCState *tcc = (TCCState *)p;
-  tcc_add_file(tcc, dbg_buf);
+  if (tcc_add_file(tcc, dbg_buf) < 0) {
+    return SDL_ENUM_FAILURE;
+  }
   return SDL_ENUM_CONTINUE;
 }
 
-static int tcc_rebuild_src(Host_State *s) {
-  if (s->tcc) {
-    tcc_delete(s->tcc);
-  }
+typedef enum { TCC_SUCCESS, TCC_FAILURE } TCC_RebuildResult;
+static TCC_RebuildResult tcc_rebuild_src(Host_State *s) {
   TCCState *tcc = tcc_new();
   if (!tcc) {
-    return SDL_APP_FAILURE;
+    return TCC_FAILURE;
   }
   tcc_set_output_type(tcc, TCC_OUTPUT_MEMORY);
   if (!SDL_EnumerateDirectory(SRC_DIR, feed_src_to_tcc_cb, tcc)) {
     const char *et = SDL_GetError();
     SDL_LogError(SDL_LOG_CATEGORY_ERROR, et);
-    return -1;
+    tcc_delete(s->tcc);
+    return TCC_FAILURE;
   }
-  tcc_relocate(tcc);
+  if (tcc_relocate(tcc) < 0) {
+    tcc_delete(tcc);
+    return TCC_FAILURE;
+  }
+  if (s->tcc) {
+    tcc_delete(s->tcc);
+  }
+  s->tcc = tcc;
   void (*fn)(void) = tcc_get_symbol(tcc, "on_rebuild");
   if (fn) {
     fn();
   }
-  return 0;
+  return TCC_SUCCESS;
 }
 
 SDL_AppResult SDL_AppInit(void **hs, int argc, char *argv[]) {
@@ -96,7 +106,6 @@ SDL_AppResult SDL_AppInit(void **hs, int argc, char *argv[]) {
     close(s->ifd);
     return SDL_APP_FAILURE;
   }
-  tcc_rebuild_src(s);
 
   s->rebuild = true;
   s->w = w;
@@ -150,8 +159,8 @@ SDL_AppResult SDL_AppIterate(void *hs) {
   Host_State *s = (Host_State *)hs;
   if (s->rebuild) {
     s->rebuild = false;
-    if (tcc_rebuild_src(s) < 0) {
-      return SDL_APP_FAILURE;
+    if (tcc_rebuild_src(s) == TCC_FAILURE) {
+      SDL_LogError(SDL_LOG_CATEGORY_ERROR, "Failed to compile src");
     }
   }
   poll_src_changes(s);
