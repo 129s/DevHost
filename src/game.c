@@ -1,5 +1,2 @@
 #include <stdio.h>
-void test(void) {
-  //
-  printf("1\n");
-}
+void on_rebuild(void) { printf("3\n"); }
