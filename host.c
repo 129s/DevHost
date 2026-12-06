@@ -1,4 +1,6 @@
 #include <SDL3/SDL_filesystem.h>
+#include <SDL3/SDL_log.h>
+#include <SDL3/SDL_stdinc.h>
 #define SDL_MAIN_USE_CALLBACKS 1
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -20,17 +22,21 @@ typedef struct {
   int fps;
 } Host_State;
 
+#define DBG_BUF_L 256
+char dbg_buf[DBG_BUF_L];
+
 static SDL_EnumerationResult feed_src_to_tcc_cb(void *p, const char *dir,
                                                 const char *file) {
+  SDL_snprintf(dbg_buf, DBG_BUF_L, "%s%s", SRC_DIR, file);
+  // SDL_LogError(SDL_LOG_CATEGORY_ERROR, dbg_buf);
   TCCState *tcc = (TCCState *)p;
-  tcc_add_file(tcc, SRC_DIR);
+  tcc_add_file(tcc, dbg_buf);
   return SDL_ENUM_CONTINUE;
 }
 
 SDL_AppResult SDL_AppInit(void **hs, int argc, char *argv[]) {
   SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION, "INIT");
-  bool e = !SDL_Init(SDL_INIT_VIDEO);
-  if (e) {
+  if (!SDL_Init(SDL_INIT_VIDEO)) {
     const char *et = SDL_GetError();
     SDL_LogError(SDL_LOG_CATEGORY_ERROR, et);
     return SDL_APP_FAILURE;
@@ -51,7 +57,14 @@ SDL_AppResult SDL_AppInit(void **hs, int argc, char *argv[]) {
   }
   TCCState *tcc = tcc_new();
   tcc_set_output_type(tcc, TCC_OUTPUT_MEMORY);
-  SDL_EnumerateDirectory(SRC_DIR, feed_src_to_tcc_cb, tcc);
+  if (!SDL_EnumerateDirectory(SRC_DIR, feed_src_to_tcc_cb, tcc)) {
+    const char *et = SDL_GetError();
+    SDL_LogError(SDL_LOG_CATEGORY_ERROR, et);
+    return SDL_APP_FAILURE;
+  }
+  tcc_relocate(tcc);
+  void (*fn)(void) = tcc_get_symbol(tcc, "test");
+  fn();
 
   if (!tcc) {
     return SDL_APP_FAILURE;
