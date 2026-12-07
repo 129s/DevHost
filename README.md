@@ -10,7 +10,13 @@ DevHost 是一个热重载游戏框架
     - [ ] debounce
 - [ ] 游戏框架和api设计
     - [ ] 设计api
-- [ ] PXA 资产格式设计
+    - [ ] 运行时sprite数据结构
+- [ ] PX 像素画编辑器开发
+    - [ ] 编辑器侧sprite数据结构
+- [ ] shared pxa lib
+    - [ ] PXA 资产格式设计
+    - [ ] 资源序列化和读取
+        - [ ] atlas打包逻辑
 
 低优先级的todo
 - [ ] 造arena轮子
