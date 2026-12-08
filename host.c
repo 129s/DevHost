@@ -1,6 +1,11 @@
+#include "host.h"
+#include <SDL3/SDL_render.h>
+#include <SDL3/SDL_stdinc.h>
+#include <SDL3/SDL_timer.h>
 #include <errno.h>
 #include <stdio.h>
 #include <sys/inotify.h>
+#include <sys/types.h>
 #define SDL_MAIN_USE_CALLBACKS 1
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -17,14 +22,41 @@
 #define DS_H 600
 
 typedef struct {
-  SDL_Window *w;
-  SDL_Renderer *r;
+  SDL_Window *window;
+  SDL_Renderer *renderer;
+  Color brush_color;
+  char *text_buf;
   TCCState *tcc;
-  Uint64 t;
+  Uint64 last_ns;
+  CB_Init init_cb;
+  CB_Update update_cb;
+  CB_Draw draw_cb;
   int fps;
-  int ifd;
+  int ifd; /* use inotify to watch dir */
   bool rebuild;
 } Host_State;
+static Host_State *g_host;
+
+void set_color(Color c) {
+  if (c == g_host->brush_color) {
+    return;
+  }
+  g_host->brush_color = c;
+  SDL_SetRenderDrawColor(g_host->renderer, (Uint8)(c >> 24), (Uint8)(c >> 16),
+                         (Uint8)(c >> 8), (Uint8)c);
+}
+
+void draw_rect_with_color(int x, int y, int w, int h, Color c) {
+  // since it was a temp draw, brush_color should not be changed
+  SDL_SetRenderDrawColor(g_host->renderer, (Uint8)(c >> 24), (Uint8)(c >> 16),
+                         (Uint8)(c >> 8), (Uint8)c);
+  SDL_FRect rect = {(float)x, (float)y, (float)w, (float)h};
+  SDL_RenderFillRect(g_host->renderer, &rect);
+  set_color(g_host->brush_color);
+}
+
+int rand_int(int l, int h) { return l + SDL_rand(h - l); }
+void set_seed(uint s) { SDL_srand(s); }
 
 #define DBG_BUF_L 256
 char dbg_buf[DBG_BUF_L];
@@ -68,9 +100,11 @@ static TCC_RebuildResult tcc_rebuild_src(Host_State *s) {
     tcc_delete(s->tcc);
   }
   s->tcc = tcc;
-  void (*fn)(void) = tcc_get_symbol(tcc, "on_rebuild");
-  if (fn) {
-    fn();
+  s->init_cb = tcc_get_symbol(tcc, "init");
+  s->update_cb = tcc_get_symbol(tcc, "update");
+  s->draw_cb = tcc_get_symbol(tcc, "draw");
+  if (s->init_cb) {
+    s->init_cb();
   }
   return TCC_SUCCESS;
 }
@@ -106,9 +140,9 @@ SDL_AppResult SDL_AppInit(void **hs, int argc, char *argv[]) {
   }
 
   s->rebuild = true;
-  s->w = w;
-  s->r = r;
-  s->t = SDL_GetTicks();
+  s->window = w;
+  s->renderer = r;
+  s->last_ns = SDL_GetTicksNS();
   s->fps = 60;
 
   *hs = s;
@@ -163,16 +197,29 @@ SDL_AppResult SDL_AppIterate(void *hs) {
   }
   poll_src_changes(s);
 
-  SDL_SetRenderDrawColor(s->r, 0, 0, 0, 0xFF);
-  SDL_RenderClear(s->r);
-  SDL_RenderPresent(s->r);
-
-  Uint64 et = SDL_GetTicks() - s->t;
-  Uint64 ft = 1000 / s->fps;
-  if (et < ft) {
-    SDL_Delay(ft - et);
+  Uint64 now_ns = SDL_GetTicksNS();
+  float dt = (float)(now_ns - s->last_ns) / 1e9f;
+  s->last_ns = now_ns;
+  if (dt > 0.1f) {
+    dt = 0.1f;
   }
-  s->t = SDL_GetTicks();
+
+  if (s->update_cb) {
+    s->update_cb(dt);
+  }
+
+  SDL_SetRenderDrawColor(s->renderer, 0, 0, 0, 0xFF);
+  SDL_RenderClear(s->renderer);
+  if (s->draw_cb) {
+    s->draw_cb();
+  }
+  SDL_RenderPresent(s->renderer);
+
+  Uint64 et = SDL_GetTicksNS() - s->last_ns;
+  Uint64 ft = 1e9 / s->fps;
+  if (et < ft) {
+    SDL_DelayNS(ft - et);
+  }
   return SDL_APP_CONTINUE;
 }
 
@@ -183,11 +230,11 @@ void SDL_AppQuit(void *hs, SDL_AppResult r) {
   }
   Host_State *s = (Host_State *)hs;
   if (s) {
-    if (s->w) {
-      SDL_DestroyWindow(s->w);
+    if (s->window) {
+      SDL_DestroyWindow(s->window);
     }
-    if (s->r) {
-      SDL_DestroyRenderer(s->r);
+    if (s->renderer) {
+      SDL_DestroyRenderer(s->renderer);
     }
     SDL_free(s);
   }
