@@ -1,8 +1,6 @@
 #include "../types.h"
 #include <stddef.h>
 
-typedef const char *Str;
-
 typedef struct {
   Str name;
 
@@ -22,10 +20,7 @@ typedef enum {
   L_Count
 } NewsLabel;
 
-typedef float Factor; /* 0-1.0 */
 typedef int Money;
-typedef struct Sprite Sprite;
-typedef const Sprite *SpRef;
 
 typedef int Layer;
 void set_layer(Layer layer);
@@ -66,9 +61,7 @@ void *alloc_n(size_t element, Cnt n);
 void set_seed(int s);
 int randi(int l, int h);
 float randf(float l, float h);
-typedef struct {
-  int f, t;
-} Range;
+
 Factor sigmoid(int i, int f, int t);
 Factor sigmoidr(int i, Range r);
 int logit(Factor p, int f, int t);

@@ -38,18 +38,18 @@ void debug_off(void);
 /*--------------------------------------------------------------------------
  * > text
  *--------------------------------------------------------------------------*/
-const char *get_text(void);
-void set_text(const char *t, ...);
-void append_text(const char *t, ...);
+Str get_text(void);
+void set_text(Str t, ...);
+void append_text(Str t, ...);
 
 Span measure_text_(void);
 int measure_textw_(void);
 int measure_texth_(void);
 
-void draw_text(const char *t, int x, int y);
-void draw_textc(const char *t, int x, int y, Color c);
-void draw_textv(const char *t, Pos p);
-void draw_textvc(const char *t, Pos p, Color c);
+void draw_text(Str t, int x, int y);
+void draw_textc(Str t, int x, int y, Color c);
+void draw_textv(Str t, Pos p);
+void draw_textvc(Str t, Pos p, Color c);
 
 void draw_text_(int x, int y);
 void draw_textc_(int x, int y, Color c);
@@ -59,11 +59,11 @@ void draw_textvc_(Pos p, Color c);
 /*--------------------------------------------------------------------------
  * > sprite
  *--------------------------------------------------------------------------*/
-const Sprite *get_sprite(void);
-void set_sprite(const Sprite *s);
+SpRef get_sprite(void);
+void set_sprite(SpRef s);
 
-void draw_sprite(const Sprite *s, int x, int y);
-void draw_spritev(const Sprite *s, Pos pos);
+void draw_sprite(SpRef s, int x, int y);
+void draw_spritev(SpRef s, Pos pos);
 void draw_sprite_(int x, int y);
 void draw_spritev_(Pos pos);
 
@@ -78,7 +78,7 @@ void load_atlas(void);
  * > ID是保存在pxa资产中的静态标志符，而非运行时句柄
  * px编辑器将会在导出pxa时自动生成名称枚举，格式为PX_name
  *--------------------------------------------------------------------------*/
-const Sprite *load_sprite(const ID id);
+SpRef load_sprite(const ID id);
 
 /*--------------------------------------------------------------------------
  * > 将调试对象打印到控制台
@@ -97,5 +97,5 @@ void output_color_(void);
 void output_int(int i);
 void output_float(float f);
 void output_double(double d);
-void output_text(const char *, ...);
+void output_text(Str, ...);
 void output_text_(void);

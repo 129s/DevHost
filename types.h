@@ -4,6 +4,14 @@
 
 typedef uint32_t ID;
 
+typedef const char *Str;
+typedef float Factor; /* 0-1.0 */
+typedef struct {
+  int f, t;
+} Range;
+typedef struct Sprite Sprite;
+typedef const Sprite *SpRef;
+
 typedef uint32_t Color; /* RGBA */
 typedef Color Pixel;
 
