@@ -1,4 +1,4 @@
-#include "../types.h"
+#include "../host.h"
 #include <stddef.h>
 
 typedef struct {
@@ -24,12 +24,8 @@ typedef int Money;
 
 typedef int Layer;
 void set_layer(Layer layer);
-void draw_sprite(SpRef s, int x, int y, Layer l);
-void draw_spritev(SpRef s, Pos p, Layer l);
-void draw_sprite_(SpRef s, int x, int y);
-void draw_spritev_(SpRef s, Pos p);
-Pos screen_center();
-Span screen_span();
+Pos screen_center(void);
+Span screen_span(void);
 
 void pin(SpRef select, int x, int y);
 void pinv(SpRef select, Pos pos);
@@ -87,11 +83,11 @@ void init(void) {
   drafts = nd_p;
 }
 
-void update(void) {}
+void update(float dt) {}
 
 void draw_bg(void) {
   set_layer(-1);
-  draw_spritev_(bg, screen_center());
+  draw_spritev(bg, screen_center());
 }
 
 typedef int Pad; /* 负数向外，正数向内 */
@@ -106,7 +102,7 @@ void draw_drafts() {
   Span s = screen_span();
   for (int i = 0; i < draft_ct; i++) {
     Pos cc = span_colc_(draft_ct, i, s);
-    draw_spritev_(drafts[i].img, cc);
+    draw_spritev(drafts[i].img, cc);
   }
 }
 
