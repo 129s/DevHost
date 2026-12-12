@@ -9,16 +9,6 @@ typedef struct {
   int money;
   int daily_payment;
 } Newsroom;
-typedef enum {
-  L_Company,
-  L_Society,
-  L_Daily,
-  L_Deep,
-  L_Hot,
-  L_Scoop,
-  L_Flash,
-  L_Count
-} NewsLabel;
 
 typedef int Money;
 
@@ -35,7 +25,6 @@ typedef struct {
   Str content;
   Idx idx;
   Factor attraction;
-  NewsLabel label;
   Money fee;
   const Sprite *img;
 } NewsDraft;
@@ -78,7 +67,6 @@ void init(void) {
     nd_p[i].title = "";
     nd_p[i].content = "";
     nd_p[i].fee = logit(atr, 72, 256);
-    nd_p[i].label = randi(0, L_Count);
   }
   drafts = nd_p;
 }
