@@ -11,7 +11,7 @@ DevHost 是一个热重载游戏框架
 - [x] host侧api设计
 - [ ] 用户侧framework api设计
 - [ ] PX 像素画编辑器开发
-    - [ ] PXA 资产格式设计
+    - [x] PXA 资产格式设计
     - [ ] 资源序列化和读取
         - [ ] atlas打包逻辑
 
