@@ -9,33 +9,25 @@ typedef uint8_t u8;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-typedef u32 ID;
+typedef u32 FPS;
 
 typedef const char *Str;
+typedef Str Path;
 typedef float Factor; /* 0-1.0 */
 typedef struct {
   int f, t;
 } Range;
-
-typedef struct Anim Anim;
-typedef struct Sprite Sprite;
-typedef const Sprite *SpRef;
 
 typedef u32 Color; /* RGBA */
 typedef Color Pixel;
 
 typedef size_t Idx;
 typedef size_t Cnt;
-typedef struct {
-  size_t i, c; /* [i, i + c) */
-} Clip;
 
 typedef struct {
   int x, y;
 } Vec;
 typedef Vec Pos;
-typedef Vec Ori;
-typedef Vec Pin;
 
 typedef struct {
   int w, h;
@@ -59,8 +51,8 @@ typedef struct {
  *--------------------------------------------------------------------------*/
 typedef struct {
   Span span;
-  Ori ori;
-  Pin pin;
+  Pos ori;
+  Pos pin;
   Rec rec;
 } Layout;
 
@@ -71,10 +63,21 @@ typedef struct {
  * pos: 对象的屏幕坐标，决定了是ori所在的像素会被画在屏幕的哪个位置上
  * layer: 渲染层级，数值越大越靠前
  * 约定0为正常物体层级，负数是background，正数是foreground
- * visible: true显示，false隐藏
  *--------------------------------------------------------------------------*/
 typedef struct {
   Pos pos;
   int layer;
-  bool visible;
+  bool flip_x;
 } Render;
+
+/*--------------------------------------------------------------------------
+ * > Sprite
+ * SpID 唯一确定sprite的标志符
+ * 高32位索引atlas，低32位索引sprite
+ * 同属一个动画的spid连续递增
+ *--------------------------------------------------------------------------*/
+typedef u64 SpID;
+typedef struct {
+  SpID id;
+  Layout l;
+} Sprite;

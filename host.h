@@ -58,27 +58,25 @@ void draw_textvc_(Pos p, Color c);
 
 /*--------------------------------------------------------------------------
  * > sprite
+ * SpID是保存在pxa资产中的静态标志符，而非运行时句柄
+ * px编辑器将会在导出pxa时自动生成名称枚举，详情见types.h
  *--------------------------------------------------------------------------*/
-SpRef get_sprite(void);
-void set_sprite(SpRef s);
-
-void draw_sprite(SpRef s, int x, int y);
-void draw_spritev(SpRef s, Pos pos);
-void draw_sprite_(int x, int y);
-void draw_spritev_(Pos pos);
+void draw_sprite(SpID s, int x, int y);
+void draw_spritev(SpID s, Pos pos);
+void draw_spriter(SpID s, Render r);
 
 /*--------------------------------------------------------------------------
- * > 由于当前框架只做固定路径的单atlas，所以load atlas签名很简单
- * 但因为host隐式地持有了atlas，调用侧要保证先load atlas再load sprite
+ * > 加载一个.pxa图集
+ * 由于atlas资源由host持有，调用侧要保证先load atlas再get sprite
  * 这类代码通常放在init回调开头，确保每次reload资源都重新加载
  *--------------------------------------------------------------------------*/
-void load_atlas(void);
+void load_atlas(Path path);
 
-/*--------------------------------------------------------------------------
- * > ID是保存在pxa资产中的静态标志符，而非运行时句柄
- * px编辑器将会在导出pxa时自动生成名称枚举，格式为PX_name
- *--------------------------------------------------------------------------*/
-SpRef load_sprite(const ID id);
+Layout sprite_layout(SpID id);
+Span sprite_span(SpID id);
+Pos sprite_tl(SpID id, Pos pos);
+Pos sprite_pin(SpID id, Pos pos);
+Rec sprite_rec(SpID id, Pos pos);
 
 /*--------------------------------------------------------------------------
  * > 将调试对象打印到控制台

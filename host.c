@@ -32,11 +32,11 @@ typedef struct {
   CB_Update update_cb;
   CB_Draw draw_cb;
   CB_Debug debug_cb;
-  int fps;
+  FPS fps;
   int ifd; /* use inotify to watch dir */
   bool rebuild;
-} Host_State;
-static Host_State *g_host;
+} HostState;
+static HostState *g_host;
 
 void set_color(Color c) {
   if (c == g_host->brush_color) {
@@ -81,7 +81,7 @@ static SDL_EnumerationResult feed_src_to_tcc_cb(void *p, const char *dir,
 }
 
 typedef enum { TCC_SUCCESS, TCC_FAILURE } TCC_RebuildResult;
-static TCC_RebuildResult tcc_rebuild_src(Host_State *s) {
+static TCC_RebuildResult tcc_rebuild_src(HostState *s) {
   TCCState *tcc = tcc_new();
   if (!tcc) {
     return TCC_FAILURE;
@@ -119,7 +119,7 @@ SDL_AppResult SDL_AppInit(void **hs, int argc, char *argv[]) {
     return SDL_APP_FAILURE;
   }
 
-  Host_State *s = SDL_calloc(1, sizeof(Host_State));
+  HostState *s = SDL_calloc(1, sizeof(HostState));
   if (!s) {
     return SDL_APP_FAILURE;
   }
@@ -152,7 +152,7 @@ SDL_AppResult SDL_AppInit(void **hs, int argc, char *argv[]) {
 }
 
 #define IN_BUF_L (16 * (sizeof(struct inotify_event) + 256))
-static void poll_src_changes(Host_State *s) {
+static void poll_src_changes(HostState *s) {
   // SDL_LogError(SDL_LOG_CATEGORY_ERROR, "SHOULDLOG");
   char buf[IN_BUF_L];
   for (;;) {
@@ -189,7 +189,7 @@ SDL_AppResult SDL_AppEvent(void *hs, SDL_Event *e) {
 }
 
 SDL_AppResult SDL_AppIterate(void *hs) {
-  Host_State *s = (Host_State *)hs;
+  HostState *s = (HostState *)hs;
   if (s->rebuild) {
     s->rebuild = false;
     if (tcc_rebuild_src(s) == TCC_FAILURE) {
@@ -232,7 +232,7 @@ void SDL_AppQuit(void *hs, SDL_AppResult r) {
     const char *et = SDL_GetError();
     SDL_LogError(SDL_LOG_CATEGORY_ERROR, et);
   }
-  Host_State *s = (Host_State *)hs;
+  HostState *s = (HostState *)hs;
   if (s) {
     if (s->window) {
       SDL_DestroyWindow(s->window);
