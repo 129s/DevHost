@@ -2,7 +2,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-typedef uint32_t ID;
+typedef uint8_t u8;
+typedef uint32_t u32;
+typedef uint64_t u64;
+
+typedef u32 ID;
 
 typedef const char *Str;
 typedef float Factor; /* 0-1.0 */
@@ -12,7 +16,7 @@ typedef struct {
 typedef struct Sprite Sprite;
 typedef const Sprite *SpRef;
 
-typedef uint32_t Color; /* RGBA */
+typedef u32 Color; /* RGBA */
 typedef Color Pixel;
 
 typedef size_t Idx;

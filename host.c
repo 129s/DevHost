@@ -27,7 +27,7 @@ typedef struct {
   Color brush_color;
   char *text_buf;
   TCCState *tcc;
-  Uint64 last_ns;
+  u64 last_ns;
   cb_init init_cb;
   cb_update update_cb;
   cb_draw draw_cb;
@@ -42,14 +42,14 @@ void set_color(Color c) {
     return;
   }
   g_host->brush_color = c;
-  SDL_SetRenderDrawColor(g_host->renderer, (Uint8)(c >> 24), (Uint8)(c >> 16),
-                         (Uint8)(c >> 8), (Uint8)c);
+  SDL_SetRenderDrawColor(g_host->renderer, (u8)(c >> 24), (u8)(c >> 16),
+                         (u8)(c >> 8), (u8)c);
 }
 
 void draw_rect_with_color(int x, int y, int w, int h, Color c) {
   // since it was a temp draw, brush_color should not be changed
-  SDL_SetRenderDrawColor(g_host->renderer, (Uint8)(c >> 24), (Uint8)(c >> 16),
-                         (Uint8)(c >> 8), (Uint8)c);
+  SDL_SetRenderDrawColor(g_host->renderer, (u8)(c >> 24), (u8)(c >> 16),
+                         (u8)(c >> 8), (u8)c);
   SDL_FRect rect = {(float)x, (float)y, (float)w, (float)h};
   SDL_RenderFillRect(g_host->renderer, &rect);
   set_color(g_host->brush_color);
@@ -196,7 +196,7 @@ SDL_AppResult SDL_AppIterate(void *hs) {
   }
   poll_src_changes(s);
 
-  Uint64 now_ns = SDL_GetTicksNS();
+  u64 now_ns = SDL_GetTicksNS();
   float dt = (float)(now_ns - s->last_ns) / 1e9f;
   s->last_ns = now_ns;
   if (dt > 0.1f) {
@@ -214,8 +214,8 @@ SDL_AppResult SDL_AppIterate(void *hs) {
   }
   SDL_RenderPresent(s->renderer);
 
-  Uint64 et = SDL_GetTicksNS() - s->last_ns;
-  Uint64 ft = 1e9 / s->fps;
+  u64 et = SDL_GetTicksNS() - s->last_ns;
+  u64 ft = 1e9 / s->fps;
   if (et < ft) {
     SDL_DelayNS(ft - et);
   }
