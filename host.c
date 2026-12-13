@@ -28,9 +28,9 @@ typedef struct {
   char *text_buf;
   TCCState *tcc;
   Uint64 last_ns;
-  CB_Init init_cb;
-  CB_Update update_cb;
-  CB_Draw draw_cb;
+  cb_init init_cb;
+  cb_update update_cb;
+  cb_draw draw_cb;
   int fps;
   int ifd; /* use inotify to watch dir */
   bool rebuild;
@@ -56,7 +56,7 @@ void draw_rect_with_color(int x, int y, int w, int h, Color c) {
 }
 
 int rand_int(int l, int h) { return l + SDL_rand(h - l); }
-void set_seed(uint s) { SDL_srand(s); }
+void set_seed(int s) { SDL_srand(s); }
 
 #define DBG_BUF_L 256
 char dbg_buf[DBG_BUF_L];
@@ -149,8 +149,7 @@ SDL_AppResult SDL_AppInit(void **hs, int argc, char *argv[]) {
   return SDL_APP_CONTINUE;
 }
 
-#include <limits.h>
-#define IN_BUF_L (16 * (sizeof(struct inotify_event) + NAME_MAX + 1))
+#define IN_BUF_L (16 * (sizeof(struct inotify_event) + 256))
 static void poll_src_changes(Host_State *s) {
   // SDL_LogError(SDL_LOG_CATEGORY_ERROR, "SHOULDLOG");
   char buf[IN_BUF_L];
