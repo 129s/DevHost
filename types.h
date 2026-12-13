@@ -2,6 +2,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
+typedef int32_t i32;
+typedef float f32;
+typedef double f64;
 typedef uint8_t u8;
 typedef uint32_t u32;
 typedef uint64_t u64;
@@ -13,6 +16,8 @@ typedef float Factor; /* 0-1.0 */
 typedef struct {
   int f, t;
 } Range;
+
+typedef struct Anim Anim;
 typedef struct Sprite Sprite;
 typedef const Sprite *SpRef;
 

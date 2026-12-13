@@ -28,9 +28,10 @@ typedef struct {
   char *text_buf;
   TCCState *tcc;
   u64 last_ns;
-  cb_init init_cb;
-  cb_update update_cb;
-  cb_draw draw_cb;
+  CB_Init init_cb;
+  CB_Update update_cb;
+  CB_Draw draw_cb;
+  CB_Debug debug_cb;
   int fps;
   int ifd; /* use inotify to watch dir */
   bool rebuild;
@@ -103,6 +104,7 @@ static TCC_RebuildResult tcc_rebuild_src(Host_State *s) {
   s->init_cb = tcc_get_symbol(tcc, "init");
   s->update_cb = tcc_get_symbol(tcc, "update");
   s->draw_cb = tcc_get_symbol(tcc, "draw");
+  s->debug_cb = tcc_get_symbol(tcc, "debug");
   if (s->init_cb) {
     s->init_cb();
   }
@@ -211,6 +213,9 @@ SDL_AppResult SDL_AppIterate(void *hs) {
   SDL_RenderClear(s->renderer);
   if (s->draw_cb) {
     s->draw_cb();
+  }
+  if (s->debug_cb) {
+    s->debug_cb();
   }
   SDL_RenderPresent(s->renderer);
 

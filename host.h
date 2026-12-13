@@ -23,14 +23,14 @@
  * void debug()
  * host侧每次热更代码后会调用一次init，然后在循环中按顺序update，draw，debug
  *--------------------------------------------------------------------------*/
-typedef void (*cb_init)(void);
-typedef void (*cb_update)(float dt);
-typedef void (*cb_draw)(void);
-typedef void (*cb_debug)(void);
+typedef void (*CB_Init)(void);
+typedef void (*CB_Update)(float dt);
+typedef void (*CB_Draw)(void);
+typedef void (*CB_Debug)(void);
 
 /*--------------------------------------------------------------------------
  * > debugmode
- * 开启后host将会在cb_draw后执行cb_debug的代码
+ * 开启后host将会在CB_Draw后执行CB_Debug的代码
  *--------------------------------------------------------------------------*/
 void debug_on(void);
 void debug_off(void);
