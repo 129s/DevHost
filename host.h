@@ -36,11 +36,22 @@ void debug_on(void);
 void debug_off(void);
 
 /*--------------------------------------------------------------------------
+ * > 设置绘制层级
+ * 约定0为正常物体，负数和正数分别为background和foreground
+ *--------------------------------------------------------------------------*/
+int get_layer(void);
+void set_layer(int l);
+
+/*--------------------------------------------------------------------------
  * > text
  *--------------------------------------------------------------------------*/
 Str get_text(void);
 void set_text(Str t, ...);
 void append_text(Str t, ...);
+
+Span measure_text(Str t);
+int measure_textw(Str t);
+int measure_texth(Str t);
 
 Span measure_text_(void);
 int measure_textw_(void);
@@ -63,7 +74,6 @@ void draw_textvc_(Pos p, Color c);
  *--------------------------------------------------------------------------*/
 void draw_sprite(SpID s, int x, int y);
 void draw_spritev(SpID s, Pos pos);
-void draw_spriter(SpID s, Render r);
 
 /*--------------------------------------------------------------------------
  * > 加载一个.pxa图集
@@ -91,7 +101,6 @@ Rec sprite_rec(SpID id, Pos pos);
 void output_vec(int x, int y);
 void output_vecv(Vec v);
 void output_color(Color color);
-void output_color_(void);
 void output_int(int i);
 void output_float(float f);
 void output_double(double d);

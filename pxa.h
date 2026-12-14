@@ -25,11 +25,11 @@ typedef struct {
   u8 magic[4];
   u32 v_maj;
   u32 v_min;
-  u32 flags; /* 现阶段主要是填充对齐 */
   u32 rt_size;
-  u32 sp_cnt;
+  u32 atlas_id;
   u32 atlas_w;
   u32 atlas_h;
+  u32 sp_cnt;
 } PxaRtHeader;
 
 /*--------------------------------------------------------------------------

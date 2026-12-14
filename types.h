@@ -1,3 +1,5 @@
+#pragma once
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -55,20 +57,6 @@ typedef struct {
   Pos pin;
   Rec rec;
 } Layout;
-
-/*--------------------------------------------------------------------------
- * > Render
- * 决定如何把对象绘制到屏幕上
- * 注意host不提供相机变换，需要在用户代码中按需手写
- * pos: 对象的屏幕坐标，决定了是ori所在的像素会被画在屏幕的哪个位置上
- * layer: 渲染层级，数值越大越靠前
- * 约定0为正常物体层级，负数是background，正数是foreground
- *--------------------------------------------------------------------------*/
-typedef struct {
-  Pos pos;
-  int layer;
-  bool flip_x;
-} Render;
 
 /*--------------------------------------------------------------------------
  * > Sprite
