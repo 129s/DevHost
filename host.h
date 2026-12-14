@@ -1,5 +1,6 @@
 #pragma once
 
+#include "keys.h"
 #include "types.h"
 
 /*--------------------------------------------------------------------------
@@ -106,3 +107,28 @@ void output_float(float f);
 void output_double(double d);
 void output_text(Str, ...);
 void output_text_(void);
+
+/*--------------------------------------------------------------------------
+ * > mouse
+ *--------------------------------------------------------------------------*/
+Pos get_mouse_pos(void);
+Vec get_mouse_delta(void);
+int get_mouse_x(void);
+int get_mouse_y(void);
+void set_mouse_pos(int x, int y);
+void set_mouse_posx(void);
+void set_mouse_posy(void);
+
+/*--------------------------------------------------------------------------
+ * > keyboard
+ *--------------------------------------------------------------------------*/
+Key get_key(void);
+bool key_down(Key key);
+bool key_up(Key key);
+bool key_released(Key key);
+bool key_pressed(Key key);
+
+/*--------------------------------------------------------------------------
+ * > misc
+ *--------------------------------------------------------------------------*/
+void quit(void);
