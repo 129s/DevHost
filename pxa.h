@@ -10,8 +10,9 @@
  * > .pxa格式说明
  *--------------------------------------------------------------------------
  * 整个文件分为runtime和editor两段
- * editor段的起始位置为rt_size
- * PXAE/PXAR将会用于区分这是一个px编辑器的工程还是游戏运行时资产
+ * runtime段的魔数为PXAR，editor段则是PXAE
+ * editor段的起始位置为rt_size(从整个文件头算起的，包含header本身)
+ * 字节序统一采用小端序
  *--------------------------------------------------------------------------*/
 
 /*--------------------------------------------------------------------------
@@ -31,14 +32,15 @@ typedef struct {
   u32 atlas_h;
   u32 sp_cnt;
 } PxaRtHeader;
+_Static_assert(sizeof(PxaRtHeader) == 32, "Unexpected PxaRtHeader layout");
 
 /*--------------------------------------------------------------------------
  * > PxaSprite
  * id 该sprite在atlas中的唯一标识，随px编辑器导出生成
  * id内存的高32位用于索引atlas，低32位索引sprite
  * 属于同一个动画的sprite，id连续递增
- * px还会生成的一个assets.h文件，为每个atlas定义一个enum
- * 对应enum中为每个id生成了用户代码可引用的符号，格式为:
+ * px还会生成的一个assets.h文件，为每个atlas生成一组宏
+ * 这组宏为每个id生成一个用户代码可引用的符号，格式为:
  * PX_ATLASNAME_SPRITENAME_IDX
  * 约定main.pxa的生成的符号格式简写为PX_SPRITENAME_IDX
  * 其中IDX为该sprite在它对应的帧序列动画中的编号
@@ -57,6 +59,7 @@ typedef struct {
   i32 rec_x, rec_y;
   i32 rec_w, rec_h;
 } PxaSp;
+_Static_assert(sizeof(PxaSp) == 56, "Unexpected PxaSp layout");
 
 /*--------------------------------------------------------------------------
  * > 接下来是一段连续的RGBA，实际的atlas数据存在这里
