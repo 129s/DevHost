@@ -22,8 +22,7 @@
  * > PxaEdHeader
  * editor段布局:
  * PxaEdHeader
- * PxaEdAm[am_cnt]
- * PxaEdFr[fr_cnt]
+ * PxaEdObj[obj_cnt]
  * Pixel[canvas_w_w*canvas_h]
  *--------------------------------------------------------------------------*/
 typedef struct {
@@ -33,31 +32,22 @@ typedef struct {
   u32 ed_size;
   u32 canvas_w;
   u32 canvas_h;
-  u32 am_cnt;
-  u32 fr_cnt;
+  u32 obj_cnt;
+  u32 focus_id;
 } PxaEdHeader;
-_Static_assert(sizeof(PxaEdHeader) == 32, "Unexpected PxaEdHeader layout");
+static_assert(sizeof(PxaEdHeader) == 32, "Unexpected PxaEdHeader layout");
 
 /*--------------------------------------------------------------------------
- * > PxaEdAnim
- * frame_fst: PxaEdFr[]的起始索引
- * frame_cnt: 总帧数
+ * > PxaEdObject
+ * id: 对应的sprite id
+ * x/y: 保存时那个的sprite的ori在编辑器画布中的位置
  *--------------------------------------------------------------------------*/
 typedef struct {
-  u32 frame_fst;
-  u32 frame_cnt;
-} PxaEdAnim;
-_Static_assert(sizeof(PxaEdAnim) == 8, "Unexpected PxaEdAnim layout");
-
-/*--------------------------------------------------------------------------
- * > PxaEdFrame
- * x/y: 该帧对应区域左上角在编辑器画布中的坐标
- *--------------------------------------------------------------------------*/
-typedef struct {
+  u64 id;
   i32 x;
   i32 y;
-} PxaEdFrame;
-_Static_assert(sizeof(PxaEdFrame) == 8, "Unexpected PxaEdFrame layout");
+} PxaEdObject;
+static_assert(sizeof(PxaEdObject) == 16, "Unexpected PxaEdObject layout");
 
 /*--------------------------------------------------------------------------
  * > 接下来是一段连续的RGBA，草稿区的canvas数据存在这里

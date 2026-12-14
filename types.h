@@ -22,6 +22,7 @@ typedef struct {
 
 typedef u32 Color; /* RGBA */
 typedef Color Pixel;
+typedef int Layer;
 
 typedef size_t Idx;
 typedef size_t Cnt;
