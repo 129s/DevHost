@@ -1,23 +1,25 @@
+#pragma once
+
 #include "types.h"
 #include <assert.h>
 
-#define PXA_ED_MAGIC "PXAE"
 #define PXA_RT_MAGIC "PXAR"
-#define PXA_V_MAJ 0
-#define PXA_V_MIN 1
+#define PXA_RT_V_MAJ 0
+#define PXA_RT_V_MIN 1
 
 /*--------------------------------------------------------------------------
  * > .pxa格式说明
  *--------------------------------------------------------------------------
- * 整个文件分为runtime和editor两段
+ * > 字节序统一采用小端序
+ * > 整个文件分为runtime和editor两段
  * runtime段的魔数为PXAR，editor段则是PXAE
- * editor段的起始位置为rt_size(从整个文件头算起的，包含header本身)
- * 字节序统一采用小端序
+ * runtime段会在rt_size处结束，同时也是editor段的开始
+ * 本文件是runtime段的格式定义
  *--------------------------------------------------------------------------*/
 
 /*--------------------------------------------------------------------------
- * > PxaRuntimeHeader
- * runtime布局:
+ * > PxaRtHeader
+ * runtime段布局:
  * PxaRtHeader
  * PxaSp[sp_cnt]
  * Pixel[atlas_w*atlas_h]
@@ -58,8 +60,8 @@ typedef struct {
   i32 pin_x, pin_y;
   i32 rec_x, rec_y;
   i32 rec_w, rec_h;
-} PxaSp;
-_Static_assert(sizeof(PxaSp) == 56, "Unexpected PxaSp layout");
+} PxaSprite;
+_Static_assert(sizeof(PxaSprite) == 56, "Unexpected PxaSprite layout");
 
 /*--------------------------------------------------------------------------
  * > 接下来是一段连续的RGBA，实际的atlas数据存在这里

@@ -15,3 +15,5 @@ void set_pad(Pad pad);
 
 Pos span_colc(Cnt n, Idx i, Span spn, Pad pad);
 Pos span_colc_(Cnt n, Idx i, Span span); /* i of n column center pos*/
+
+bool rec_has(Rec r, Pos p);
