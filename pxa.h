@@ -1,5 +1,5 @@
 #include "types.h"
-#include <math.h>
+#include <assert.h>
 
 #define PXA_ED_MAGIC "PXAE"
 #define PXA_RT_MAGIC "PXAR"

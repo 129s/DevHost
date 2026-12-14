@@ -13,16 +13,13 @@ typedef struct {
   Str content;
   Idx idx;
   Money fee;
-  const Sprite *img;
+  SpID img;
 } NewsDraft;
 
 typedef enum {
-  PXS_Background,
-  PXS_News_Test,
-} Px_Gen;
-
-SpRef bg;
-SpRef ns;
+  PX_Background,
+  PX_NewsTest,
+} PX_MAIN;
 
 typedef enum {
   draft_ct = 4,
@@ -30,28 +27,42 @@ typedef enum {
 NewsDraft *drafts;
 
 void init(void) {
-  bg = get(PXS_Background);
-  ns = get(PXS_News_Test);
+  load_atlas("./main.pxa");
 
   NewsDraft *nd_p = (NewsDraft *)alloc_n(sizeof(NewsDraft), draft_ct);
 
   for (int i = 0; i < draft_ct; i++) {
     nd_p[i].idx = i;
-    nd_p[i].img = ns;
-    nd_p[i].title = "";
-    nd_p[i].content = "";
+    nd_p[i].img = PX_NewsTest;
+    nd_p[i].title = "工友来信";
+    nd_p[i].content = "锅炉房每天有大量余热，澡堂里的水却不温不火。希望厂里引建"
+                      "一条管道，让大伙能痛快地洗上个热水澡。";
     nd_p[i].fee = randi(40, 90);
   }
   drafts = nd_p;
 }
 
-void update(float dt) {}
+typedef enum {
+  Sc_Newsroom,
+  Sc_Street,
+} SceneKind;
+typedef int Scene;
+Scene scene;
 
-void draw_bg(void) {
-  set_layer(-1);
-  draw_spritev(bg, screen_center());
+void update(float dt) {
+  switch (scene) {
+  case Sc_Newsroom:
+    break;
+  case Sc_Street:
+    break;
+  default:
+    break;
+  }
 }
-void draw_drafts() {
+
+void draw_newsroom(void) {
+  set_layer(-1);
+  draw_spritev(PX_Background, screen_center());
   set_layer(0);
   set_pad(32);
   Span s = screen_span();
@@ -62,6 +73,13 @@ void draw_drafts() {
 }
 
 void draw(void) {
-  draw_bg();
-  draw_drafts();
+  switch (scene) {
+  case Sc_Newsroom:
+    draw_newsroom();
+    break;
+  case Sc_Street:
+    break;
+  default:
+    break;
+  }
 }

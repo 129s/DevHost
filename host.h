@@ -116,8 +116,8 @@ Vec get_mouse_delta(void);
 int get_mouse_x(void);
 int get_mouse_y(void);
 void set_mouse_pos(int x, int y);
-void set_mouse_posx(void);
-void set_mouse_posy(void);
+void set_mouse_posx(int x);
+void set_mouse_posy(int y);
 
 /*--------------------------------------------------------------------------
  * > keyboard
