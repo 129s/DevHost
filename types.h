@@ -58,20 +58,20 @@ typedef struct {
   Pos pin;
   Rec rec;
 } Layout;
-Pos layout_tl(Layout l, Pos pos) {
+static inline Pos layout_tl(Layout l, Pos pos) {
   return (Pos){
       .x = pos.x - l.ori.x,
       .y = pos.y - l.ori.y,
   };
 }
-Pos layout_pin(Layout l, Pos pos) {
+static inline Pos layout_pin(Layout l, Pos pos) {
   Pos tl = layout_tl(l, pos);
   return (Pos){
       .x = tl.x + l.pin.x,
       .y = tl.y + l.pin.y,
   };
 }
-Rec layout_rec(Layout l, Pos pos) {
+static inline Rec layout_rec(Layout l, Pos pos) {
   Pos tl = layout_tl(l, pos);
   return (Rec){
       .x = tl.x + l.rec.x,

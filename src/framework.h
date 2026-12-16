@@ -18,3 +18,5 @@ Pos rec_colc(Rec r, Cnt n, Idx i);
 Pos rec_rowc(Rec r, Cnt n, Idx i);
 
 bool rec_has(Rec r, Pos p);
+
+void error(Str msg);
