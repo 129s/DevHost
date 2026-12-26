@@ -1,21 +1,10 @@
 #include "px.h"
+#include <math.h>
+#include <stdio.h>
 
-#include <SDL3/SDL_blendmode.h>
-#include <SDL3/SDL_events.h>
-#include <SDL3/SDL_init.h>
-#include <SDL3/SDL_pen.h>
-#include <SDL3/SDL_pixels.h>
-#include <SDL3/SDL_rect.h>
-#include <SDL3/SDL_render.h>
-#include <SDL3/SDL_stdinc.h>
-#include <SDL3/SDL_surface.h>
-#include <SDL3/SDL_timer.h>
-#include <SDL3/SDL_video.h>
-#include <sys/types.h>
 #define SDL_MAIN_USE_CALLBACKS 1
 #include <SDL3/SDL.h>
-#include <stdbool.h>
-#include <unistd.h>
+#include <SDL3/SDL_main.h>
 
 // D means Default
 #define DS_W 900
@@ -70,21 +59,21 @@ SDL_AppResult SDL_AppInit(void **edv, int argc, char *argv[]) {
   }
   ed->renderer = r;
 
-  CanvasData *cd = SDL_malloc(sizeof(CanvasData));
+  CanvasData *cd = SDL_calloc(1, sizeof(CanvasData));
   if (!cd) {
     return SDL_APP_FAILURE;
   }
   ed->pxs = cd;
   SDL_Texture *tex =
-      SDL_CreateTexture(r, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING,
-                        Canvas_W, Canvas_H);
+      SDL_CreateTexture(r, SDL_PIXELFORMAT_RGBA8888,
+                        SDL_TEXTUREACCESS_STREAMING, Canvas_W, Canvas_H);
   if (!tex) {
     return SDL_APP_FAILURE;
   }
   SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_PIXELART);
   SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
   ed->tex = tex;
-  Canvas c = {.anim_cnt = 0, .zoom = 1, .pos = 0};
+  Canvas c = {.anim_cnt = 0, .zoom = 4, .pos = 0};
   ed->canvas = c;
   Brush b = {.primary = 0x000000FF, .secondary = 0xFFFFFFFF, .size = 4};
   ed->brush = b;
@@ -111,8 +100,33 @@ SDL_AppResult SDL_AppEvent(void *edv, SDL_Event *e) {
     if (ed->pen.pressure > 0.0f) {
       if (ed->pen.prev_touch_x >= 0.0f) {
         SDL_SetRenderDrawColor(ed->renderer, 0, 0, 0, 0xFF);
-        SDL_RenderLine(ed->renderer, ed->pen.prev_touch_x, ed->pen.prev_touch_y,
-                       e->pmotion.x, e->pmotion.y);
+        // SDL_RenderLine(ed->renderer, ed->pen.prev_touch_x,
+        // ed->pen.prev_touch_y, e->pmotion.x, e->pmotion.y);
+        // printf("%.1f\n", ed->pen.prev_touch_x);
+        float spx = ed->pen.prev_touch_x;
+        float spy = ed->pen.prev_touch_y;
+        float sx = e->pmotion.x;
+        float sy = e->pmotion.y;
+        float x = (sx - ed->canvas.pos.x) / ed->canvas.zoom;
+        float y = (sy - ed->canvas.pos.y) / ed->canvas.zoom;
+        if (x > Canvas_W) {
+          x = Canvas_W;
+        }
+        if (y > Canvas_H) {
+          y = Canvas_H;
+        }
+        // printf("%.1f\n", x);
+        // printf("%.1f\n", y);
+        // printf("%d\n", (int)y * Canvas_W + (int)x);
+        int r = ed->pen.pressure * ed->brush.size;
+        for (int i = 0; i < Canvas_Pxs; i++) {
+          if (r < sqrt((i % Canvas_W - (int)x) * (i % Canvas_W - (int)x) +
+                       (i / Canvas_W - (int)y) * (i / Canvas_W - (int)y))) {
+            continue;
+          }
+          // (*(ed->pxs))[0][(int)y * Canvas_W + (int)x] = 0x000000FF;
+          (*(ed->pxs))[0][i] = 0x000000FF;
+        }
         int pitch = Canvas_W * (int)sizeof(Pixel);
         SDL_UpdateTexture(ed->tex, NULL, (*ed->pxs)[0], pitch);
       }
@@ -137,6 +151,7 @@ SDL_AppResult SDL_AppEvent(void *edv, SDL_Event *e) {
 SDL_AppResult SDL_AppIterate(void *edv) {
   Editor *ed = (Editor *)edv;
   SDL_SetRenderDrawColor(ed->renderer, 0xFF, 0xFF, 0xFF, 0xFF);
+  SDL_RenderClear(ed->renderer);
   SDL_FRect dst = {
       .x = (float)ed->canvas.pos.x,
       .y = (float)ed->canvas.pos.y,
