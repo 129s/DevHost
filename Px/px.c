@@ -1,4 +1,6 @@
 #include "px.h"
+#include <SDL3/SDL_init.h>
+#include <SDL3/SDL_video.h>
 #include <math.h>
 #include <stdio.h>
 
@@ -91,6 +93,27 @@ SDL_AppResult SDL_AppInit(void **edv, int argc, char *argv[]) {
   return SDL_APP_CONTINUE;
 }
 
+static void stamp(Pixel *pxs, float cx, float cy, float r, Color color) {
+  int x0 = (int)floorf(cx - r);
+  int y0 = (int)floorf(cy - r);
+  int x1 = (int)ceilf(cx + r);
+  int y1 = (int)ceilf(cy + r);
+
+  for (int y = y0; y <= y1; y++) {
+    if (y < 0 || y >= Canvas_H)
+      continue;
+    float dy = (float)y - cy;
+    for (int x = x0; x <= x1; x++) {
+      if (x < 0 || x >= Canvas_W)
+        continue;
+      float dx = (float)x - cx;
+      if (dx * dx + dy * dy <= r * r) {
+        pxs[y * Canvas_W + x] = color;
+      }
+    }
+  }
+}
+
 SDL_AppResult SDL_AppEvent(void *edv, SDL_Event *e) {
   Editor *ed = (Editor *)edv;
   if (e->type == SDL_EVENT_QUIT) {
@@ -99,34 +122,27 @@ SDL_AppResult SDL_AppEvent(void *edv, SDL_Event *e) {
   if (e->type == SDL_EVENT_PEN_MOTION) {
     if (ed->pen.pressure > 0.0f) {
       if (ed->pen.prev_touch_x >= 0.0f) {
-        SDL_SetRenderDrawColor(ed->renderer, 0, 0, 0, 0xFF);
-        // SDL_RenderLine(ed->renderer, ed->pen.prev_touch_x,
-        // ed->pen.prev_touch_y, e->pmotion.x, e->pmotion.y);
-        // printf("%.1f\n", ed->pen.prev_touch_x);
-        float spx = ed->pen.prev_touch_x;
-        float spy = ed->pen.prev_touch_y;
-        float sx = e->pmotion.x;
-        float sy = e->pmotion.y;
-        float x = (sx - ed->canvas.pos.x) / ed->canvas.zoom;
-        float y = (sy - ed->canvas.pos.y) / ed->canvas.zoom;
-        if (x > Canvas_W) {
-          x = Canvas_W;
+        float px = (ed->pen.prev_touch_x - ed->canvas.pos.x) / ed->canvas.zoom;
+        float py = (ed->pen.prev_touch_y - ed->canvas.pos.y) / ed->canvas.zoom;
+        float x = (e->pmotion.x - ed->canvas.pos.x) / ed->canvas.zoom;
+        float y = (e->pmotion.y - ed->canvas.pos.y) / ed->canvas.zoom;
+        float dx = x - px;
+        float dy = y - py;
+        float r = ed->pen.pressure * ed->brush.size / 2;
+        float cx, cy, t;
+        float seg = fmax(1, r / 2);
+        float dist = hypot(dx, dy);
+        int steps = (int)ceilf(dist / seg);
+        if (steps < 1) {
+          steps = 1;
         }
-        if (y > Canvas_H) {
-          y = Canvas_H;
+        for (int i = 0; i <= steps; i++) {
+          t = (float)i / steps;
+          cx = px + dx * t;
+          cy = py + dy * t;
+          stamp((*ed->pxs)[0], cx, cy, r, ed->brush.primary);
         }
-        // printf("%.1f\n", x);
-        // printf("%.1f\n", y);
-        // printf("%d\n", (int)y * Canvas_W + (int)x);
-        int r = ed->pen.pressure * ed->brush.size;
-        for (int i = 0; i < Canvas_Pxs; i++) {
-          if (r < sqrt((i % Canvas_W - (int)x) * (i % Canvas_W - (int)x) +
-                       (i / Canvas_W - (int)y) * (i / Canvas_W - (int)y))) {
-            continue;
-          }
-          // (*(ed->pxs))[0][(int)y * Canvas_W + (int)x] = 0x000000FF;
-          (*(ed->pxs))[0][i] = 0x000000FF;
-        }
+
         int pitch = Canvas_W * (int)sizeof(Pixel);
         SDL_UpdateTexture(ed->tex, NULL, (*ed->pxs)[0], pitch);
       }
